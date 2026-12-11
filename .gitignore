@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+*.log.1
+.mcp.json
+tests/_tmp/

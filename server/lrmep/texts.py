@@ -1,0 +1,43 @@
+DELETION_POLICY = (
+    "1. This server cannot delete photos. It cannot remove photos from the Lightroom catalog and it "
+    "cannot delete files from disk. If you are asked to do either, say so plainly and do not try a "
+    "workaround: no exporting over original files, no resetting settings as a stand-in for deleting, "
+    "no removing virtual copies, nothing else.\n"
+    "2. \"Remove from catalog\" and \"delete from disk\" are different things and must never be mixed up. "
+    "Removing from the catalog takes the photo's entry out of Lightroom and leaves the file on disk. "
+    "Deleting from disk removes the file itself.\n"
+    "3. Safe copy mode creates virtual copies named \"editing-plus\" and never removes them, including "
+    "the ones it created.\n"
+    "4. If deletion is ever added in a future version, it needs: a separate tool for each mode (remove "
+    "from catalog, delete from disk); a preview list first (file names, count, master or virtual copy, "
+    "paths); an explicit user confirmation that names the mode; deletion from disk only to the macOS "
+    "Trash, never permanent; a maximum count per call; and a log entry for every deletion."
+)
+
+_HOW_TO_WORK = (
+    "Lightroom MCP Editing Plus edits photos in the user's open Lightroom Classic catalog.\n"
+    "\n"
+    "How to work:\n"
+    "- Photo ids are Lightroom local ids from lr_get_selection or lr_find_photos.\n"
+    "- Look before and after: lr_get_preview and lr_get_photo_stats show the rendered result.\n"
+    "- The first write to a photo on a given day saves a develop snapshot named \"editing-plus before "
+    "<date>\"; later writes that day reuse it, so restoring it undoes all of that day's edits. Call "
+    "lr_create_snapshot before a risky step if you want a closer rollback point. Every write returns a "
+    "before -> after diff with any change you did not ask for. lr_restore_snapshot rolls back.\n"
+    "- Safe copy mode is off by default, so writes change the photo itself and the daily snapshot is the "
+    "only undo point; check lr_status. When the user turns it on, every write goes to a virtual copy named "
+    "\"editing-plus\" of each master, created on first use and reused later, and read tools follow that "
+    "copy. Each write result says which photo was edited.\n"
+    "- AI tools (Denoise, Enhance, Reflection Removal, Lens Blur, AI masks, adaptive presets) run in "
+    "Lightroom's background. Wait with lr_get_ai_status before judging them.\n"
+    "- Masks: lr_create_mask makes AI masks (subject, sky, background, people, landscape) with local "
+    "adjustments; lr_add_gradient_mask places linear and radial gradients (experimental). Masks are "
+    "never deleted; a failed mask step is undone by restoring a snapshot. Person parts (eyes, skin, "
+    "hair) come only from adaptive presets with lr_apply_preset update_ai_settings.\n"
+    "- If Lightroom shows a dialog, the user has to click OK there; tell them when a tool says a dialog "
+    "may be open.\n"
+    "- Some tools open photos in Lightroom's Develop module and change the selection while they work; "
+    "the selection is put back afterwards.\n"
+)
+
+INSTRUCTIONS = _HOW_TO_WORK + "\nDeletion policy:\n" + DELETION_POLICY
